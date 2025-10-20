@@ -1,53 +1,64 @@
-import { useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
+import { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 import {
   EyeIcon,
   EyeSlashIcon,
   UserIcon,
   LockClosedIcon,
   ArrowRightOnRectangleIcon,
-  ExclamationCircleIcon
-} from '@heroicons/react/24/outline'
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
 
 export default function Login() {
-  const { login, isLoading } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
-  
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  })
-  const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
+  const { login, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/'
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+
+  const from = location.state?.from?.pathname || "/";
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
 
-    const success = await login(formData)
+    const success = await login(formData);
     if (success) {
-      navigate(from, { replace: true })
+      const userRole = localStorage.getItem("auth_user");
+      if (userRole) {
+        const user = JSON.parse(userRole);
+        if (user.role === "employee") {
+          navigate("/employee", { replace: true });
+        } else if (user.role === "admin" || user.role === "hr") {
+          navigate("/", { replace: true });
+        } else {
+          navigate(from, { replace: true });
+        }
+      } else {
+        navigate(from, { replace: true });
+      }
     } else {
-      setError('Email hoặc mật khẩu không chính xác')
+      setError("Email hoặc mật khẩu không chính xác");
     }
-  }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
+      [e.target.name]: e.target.value,
+    }));
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 flex items-center justify-center px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="bg-white rounded-2xl shadow-2xl p-8 border-0">
-          {/* Header */}
           <div className="text-center">
             <div className="mx-auto h-16 w-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mb-6">
               <ArrowRightOnRectangleIcon className="h-8 w-8 text-white" />
@@ -56,16 +67,23 @@ export default function Login() {
             <p className="text-gray-600">Chào mừng bạn quay trở lại</p>
           </div>
 
-          {/* Demo Accounts */}
           <div className="mt-8 p-4 bg-blue-50 rounded-xl border border-blue-200">
-            <h3 className="text-sm font-semibold text-blue-900 mb-2">🚀 Demo Accounts:</h3>
+            <h3 className="text-sm font-semibold text-blue-900 mb-2">
+              🚀 Demo Accounts:
+            </h3>
             <div className="text-xs text-blue-700 space-y-1">
-              <div><strong>Admin:</strong> admin@company.com / admin123</div>
-              <div><strong>HR:</strong> hr@company.com / hr123</div>
+              <div>
+                <strong>Admin:</strong> admin@company.com / admin123
+              </div>
+              <div>
+                <strong>HR:</strong> hr@company.com / hr123
+              </div>
+              <div>
+                <strong>Employee:</strong> employee@company.com / emp123
+              </div>
             </div>
           </div>
 
-          {/* Error Message */}
           {error && (
             <div className="mt-4 flex items-center space-x-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200">
               <ExclamationCircleIcon className="h-4 w-4" />
@@ -73,11 +91,13 @@ export default function Login() {
             </div>
           )}
 
-          {/* Form */}
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div className="space-y-4">
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
                   Email
                 </label>
                 <div className="relative">
@@ -98,7 +118,10 @@ export default function Login() {
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
                   Mật khẩu
                 </label>
                 <div className="relative">
@@ -108,7 +131,7 @@ export default function Login() {
                   <input
                     id="password"
                     name="password"
-                    type={showPassword ? 'text' : 'password'}
+                    type={showPassword ? "text" : "password"}
                     required
                     value={formData.password}
                     onChange={handleChange}
@@ -138,13 +161,19 @@ export default function Login() {
                   type="checkbox"
                   className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                 />
-                <label htmlFor="remember" className="ml-2 block text-sm text-gray-700">
+                <label
+                  htmlFor="remember"
+                  className="ml-2 block text-sm text-gray-700"
+                >
                   Nhớ đăng nhập
                 </label>
               </div>
 
               <div className="text-sm">
-                <a href="#" className="font-medium text-blue-600 hover:text-blue-500">
+                <a
+                  href="#"
+                  className="font-medium text-blue-600 hover:text-blue-500"
+                >
                   Quên mật khẩu?
                 </a>
               </div>
@@ -162,7 +191,7 @@ export default function Login() {
                     <span>Đang đăng nhập...</span>
                   </div>
                 ) : (
-                  'Đăng nhập'
+                  "Đăng nhập"
                 )}
               </button>
             </div>
@@ -179,11 +208,10 @@ export default function Login() {
           </form>
         </div>
 
-        {/* Footer */}
         <div className="text-center text-sm text-gray-500">
           <p>© 2025 Benefits Pro. Hệ thống quản lý phúc lợi nhân viên.</p>
         </div>
       </div>
     </div>
-  )
+  );
 }

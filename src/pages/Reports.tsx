@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useMemo } from "react";
 import {
   ChartBarIcon,
   DocumentArrowDownIcon,
@@ -8,42 +8,123 @@ import {
   ArrowTrendingUpIcon,
   ShareIcon,
   PrinterIcon,
-  ExclamationTriangleIcon
-} from '@heroicons/react/24/outline'
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
+import { useApp } from "../hooks/useApp";
+import { benefitProgramService, type BenefitRegistration } from "../utils/benefitProgramService";
+import type { BenefitPackage } from "../types";
 
 export default function Reports() {
-  const [selectedPeriod, setSelectedPeriod] = useState('month')
-  const [selectedReport, setSelectedReport] = useState('overview')
+  const { employees } = useApp();
+  const [selectedPeriod, setSelectedPeriod] = useState("month");
+  const [selectedReport, setSelectedReport] = useState("overview");
+  const [allRegistrations, setAllRegistrations] = useState<BenefitRegistration[]>([]);
+  const [allPrograms, setAllPrograms] = useState<BenefitPackage[]>([]);
+
+  useEffect(() => {
+    const loadData = () => {
+      const registrations = benefitProgramService.getAllRegistrations();
+      const programs = benefitProgramService.getAllPrograms();
+      setAllRegistrations(registrations);
+      setAllPrograms(programs);
+    };
+
+    loadData();
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "employee_benefit_registrations" || e.key === "benefit_programs_database") {
+        loadData();
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    const interval = setInterval(loadData, 2000);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const statistics = useMemo(() => {
+    const totalEmployees = employees.length;
+    const totalPrograms = allPrograms.length;
+    const totalRegistrations = allRegistrations.length;
+    
+    const approvedRegistrations = allRegistrations.filter(reg => reg.status === "approved");
+    const totalValue = approvedRegistrations.reduce((sum, reg) => sum + reg.amount, 0);
+    
+    // Calculate pending, approved, rejected
+    const pendingCount = allRegistrations.filter(reg => reg.status === "pending").length;
+    const approvedCount = approvedRegistrations.length;
+    const rejectedCount = allRegistrations.filter(reg => reg.status === "rejected").length;
+
+    return {
+      totalEmployees,
+      totalPrograms,
+      totalRegistrations,
+      totalValue,
+      pendingCount,
+      approvedCount,
+      rejectedCount,
+    };
+  }, [employees, allPrograms, allRegistrations]);
 
   const reportTypes = [
-    { id: 'overview', name: 'Tổng quan', icon: ChartBarIcon, color: 'from-blue-500 to-purple-600' },
-    { id: 'employee', name: 'Nhân viên', icon: UsersIcon, color: 'from-green-500 to-emerald-600' },
-    { id: 'benefits', name: 'Phúc lợi', icon: CurrencyDollarIcon, color: 'from-yellow-500 to-orange-600' },
-    { id: 'usage', name: 'Sử dụng', icon: ArrowTrendingUpIcon, color: 'from-purple-500 to-pink-600' }
-  ]
+    {
+      id: "overview",
+      name: "Tổng quan",
+      icon: ChartBarIcon,
+      color: "from-blue-500 to-purple-600",
+    },
+    {
+      id: "employee",
+      name: "Nhân viên",
+      icon: UsersIcon,
+      color: "from-green-500 to-emerald-600",
+    },
+    {
+      id: "benefits",
+      name: "Phúc lợi",
+      icon: CurrencyDollarIcon,
+      color: "from-yellow-500 to-orange-600",
+    },
+    {
+      id: "usage",
+      name: "Sử dụng",
+      icon: ArrowTrendingUpIcon,
+      color: "from-purple-500 to-pink-600",
+    },
+  ];
 
   const timeOptions = [
-    { value: 'week', label: '7 ngày qua' },
-    { value: 'month', label: '30 ngày qua' },
-    { value: 'quarter', label: '3 tháng qua' },
-    { value: 'year', label: '1 năm qua' }
-  ]
+    { value: "week", label: "7 ngày qua" },
+    { value: "month", label: "30 ngày qua" },
+    { value: "quarter", label: "3 tháng qua" },
+    { value: "year", label: "1 năm qua" },
+  ];
 
   const handleExportReport = () => {
-    // Export functionality disabled - no data available
-  }
+    alert("Chức năng xuất báo cáo đang được phát triển");
+  };
 
   const handlePrintReport = () => {
-    // Print functionality disabled - no data available
-  }
+    window.print();
+  };
 
   const handleShareReport = () => {
-    // Share functionality disabled - no data available
-  }
+    alert("Chức năng chia sẻ báo cáo đang được phát triển");
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(amount);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-100">
-      {/* Hero Header */}
       <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-purple-600 to-blue-700 shadow-2xl">
         <div className="absolute inset-0 bg-black opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-6 py-16">
@@ -59,8 +140,7 @@ export default function Reports() {
             </p>
           </div>
         </div>
-        
-        {/* Decorative elements */}
+
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-white bg-opacity-10 rounded-full"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-white bg-opacity-5 rounded-full"></div>
@@ -68,7 +148,6 @@ export default function Reports() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 -mt-8 relative z-10">
-        {/* Control Panel */}
         <div className="bg-white rounded-2xl shadow-xl border-0 p-6 mb-8">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
             <div className="flex items-center space-x-4">
@@ -88,7 +167,7 @@ export default function Reports() {
                 <span className="text-sm text-gray-600">Thời gian báo cáo</span>
               </div>
             </div>
-            
+
             <div className="flex items-center space-x-2">
               <button
                 onClick={handleExportReport}
@@ -122,7 +201,6 @@ export default function Reports() {
           </div>
         </div>
 
-        {/* Report Type Selection */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {reportTypes.map((type) => (
             <button
@@ -131,18 +209,22 @@ export default function Reports() {
               className={`p-6 rounded-2xl transition-all duration-200 ${
                 selectedReport === type.id
                   ? `bg-gradient-to-r ${type.color} text-white shadow-xl`
-                  : 'bg-white text-gray-700 hover:bg-gray-50 shadow-lg hover:shadow-xl'
+                  : "bg-white text-gray-700 hover:bg-gray-50 shadow-lg hover:shadow-xl"
               }`}
             >
               <div className="flex flex-col items-center space-y-3">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  selectedReport === type.id
-                    ? 'bg-white bg-opacity-20'
-                    : `bg-gradient-to-r ${type.color}`
-                }`}>
-                  <type.icon className={`h-6 w-6 ${
-                    selectedReport === type.id ? 'text-white' : 'text-white'
-                  }`} />
+                <div
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                    selectedReport === type.id
+                      ? "bg-white bg-opacity-20"
+                      : `bg-gradient-to-r ${type.color}`
+                  }`}
+                >
+                  <type.icon
+                    className={`h-6 w-6 ${
+                      selectedReport === type.id ? "text-white" : "text-white"
+                    }`}
+                  />
                 </div>
                 <span className="font-semibold">{type.name}</span>
               </div>
@@ -150,15 +232,24 @@ export default function Reports() {
           ))}
         </div>
 
-        {/* Overview Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-2xl shadow-xl border-0 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Tổng nhân viên</p>
-                <p className="text-3xl font-bold text-gray-900">0</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Tổng nhân viên
+                </p>
+                <p className="text-3xl font-bold text-gray-900">{statistics.totalEmployees}</p>
                 <div className="flex items-center space-x-1 mt-2">
-                  <span className="text-sm text-gray-400">Không có dữ liệu</span>
+                  {statistics.totalEmployees > 0 ? (
+                    <span className="text-sm text-green-600">
+                      ✓ Đang hoạt động
+                    </span>
+                  ) : (
+                    <span className="text-sm text-gray-400">
+                      Không có dữ liệu
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center">
@@ -170,10 +261,20 @@ export default function Reports() {
           <div className="bg-white rounded-2xl shadow-xl border-0 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Gói phúc lợi</p>
-                <p className="text-3xl font-bold text-gray-900">0</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Gói phúc lợi
+                </p>
+                <p className="text-3xl font-bold text-gray-900">{statistics.totalPrograms}</p>
                 <div className="flex items-center space-x-1 mt-2">
-                  <span className="text-sm text-gray-400">Không có dữ liệu</span>
+                  {statistics.totalPrograms > 0 ? (
+                    <span className="text-sm text-green-600">
+                      {allPrograms.filter(p => p.isActive).length} đang hoạt động
+                    </span>
+                  ) : (
+                    <span className="text-sm text-gray-400">
+                      Không có dữ liệu
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
@@ -185,10 +286,20 @@ export default function Reports() {
           <div className="bg-white rounded-2xl shadow-xl border-0 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Lượt sử dụng</p>
-                <p className="text-3xl font-bold text-gray-900">0</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Lượt đăng ký
+                </p>
+                <p className="text-3xl font-bold text-gray-900">{statistics.totalRegistrations}</p>
                 <div className="flex items-center space-x-1 mt-2">
-                  <span className="text-sm text-gray-400">Không có dữ liệu</span>
+                  {statistics.totalRegistrations > 0 ? (
+                    <span className="text-sm text-blue-600">
+                      {statistics.approvedCount} đã duyệt, {statistics.pendingCount} chờ duyệt
+                    </span>
+                  ) : (
+                    <span className="text-sm text-gray-400">
+                      Không có dữ liệu
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-2xl flex items-center justify-center">
@@ -200,10 +311,22 @@ export default function Reports() {
           <div className="bg-white rounded-2xl shadow-xl border-0 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Tổng giá trị</p>
-                <p className="text-3xl font-bold text-gray-900">$0</p>
+                <p className="text-sm font-medium text-gray-600">
+                  Tổng giá trị
+                </p>
+                <p className="text-3xl font-bold text-gray-900">
+                  {statistics.totalValue > 0 ? formatCurrency(statistics.totalValue) : "0₫"}
+                </p>
                 <div className="flex items-center space-x-1 mt-2">
-                  <span className="text-sm text-gray-400">Không có dữ liệu</span>
+                  {statistics.totalValue > 0 ? (
+                    <span className="text-sm text-green-600">
+                      Đã phê duyệt
+                    </span>
+                  ) : (
+                    <span className="text-sm text-gray-400">
+                      Không có dữ liệu
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center">
@@ -213,39 +336,54 @@ export default function Reports() {
           </div>
         </div>
 
-        {/* Empty State Message */}
-        <div className="bg-white rounded-2xl shadow-xl border-0 p-12 mb-8">
-          <div className="text-center">
-            <div className="mx-auto h-24 w-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
-              <ExclamationTriangleIcon className="h-12 w-12 text-gray-400" />
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">Không có dữ liệu báo cáo</h3>
-            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-              Hiện tại chưa có dữ liệu để hiển thị báo cáo. Vui lòng thêm nhân viên, gói phúc lợi và hoạt động sử dụng để xem thống kê chi tiết.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              <div className="p-6 bg-gray-50 rounded-xl">
-                <UsersIcon className="h-8 w-8 text-gray-400 mx-auto mb-3" />
-                <h4 className="font-semibold text-gray-900 mb-2">Thêm nhân viên</h4>
-                <p className="text-sm text-gray-600">Bắt đầu bằng việc thêm nhân viên vào hệ thống</p>
+        {statistics.totalEmployees === 0 && statistics.totalPrograms === 0 && statistics.totalRegistrations === 0 && (
+          <div className="bg-white rounded-2xl shadow-xl border-0 p-12 mb-8">
+            <div className="text-center">
+              <div className="mx-auto h-24 w-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <ExclamationTriangleIcon className="h-12 w-12 text-gray-400" />
               </div>
-              <div className="p-6 bg-gray-50 rounded-xl">
-                <CurrencyDollarIcon className="h-8 w-8 text-gray-400 mx-auto mb-3" />
-                <h4 className="font-semibold text-gray-900 mb-2">Tạo gói phúc lợi</h4>
-                <p className="text-sm text-gray-600">Thiết lập các gói phúc lợi cho nhân viên</p>
-              </div>
-              <div className="p-6 bg-gray-50 rounded-xl">
-                <ArrowTrendingUpIcon className="h-8 w-8 text-gray-400 mx-auto mb-3" />
-                <h4 className="font-semibold text-gray-900 mb-2">Theo dõi sử dụng</h4>
-                <p className="text-sm text-gray-600">Ghi nhận việc sử dụng phúc lợi của nhân viên</p>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                Không có dữ liệu báo cáo
+              </h3>
+              <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                Hiện tại chưa có dữ liệu để hiển thị báo cáo. Vui lòng thêm nhân
+                viên, gói phúc lợi và hoạt động sử dụng để xem thống kê chi tiết.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+                <div className="p-6 bg-gray-50 rounded-xl">
+                  <UsersIcon className="h-8 w-8 text-gray-400 mx-auto mb-3" />
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Thêm nhân viên
+                  </h4>
+                  <p className="text-sm text-gray-600">
+                    Bắt đầu bằng việc thêm nhân viên vào hệ thống
+                  </p>
+                </div>
+                <div className="p-6 bg-gray-50 rounded-xl">
+                  <CurrencyDollarIcon className="h-8 w-8 text-gray-400 mx-auto mb-3" />
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Tạo gói phúc lợi
+                  </h4>
+                  <p className="text-sm text-gray-600">
+                    Thiết lập các gói phúc lợi cho nhân viên
+                  </p>
+                </div>
+                <div className="p-6 bg-gray-50 rounded-xl">
+                  <ArrowTrendingUpIcon className="h-8 w-8 text-gray-400 mx-auto mb-3" />
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Theo dõi sử dụng
+                  </h4>
+                  <p className="text-sm text-gray-600">
+                    Ghi nhận việc sử dụng phúc lợi của nhân viên
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Bottom spacing */}
         <div className="h-12"></div>
       </div>
     </div>
-  )
+  );
 }

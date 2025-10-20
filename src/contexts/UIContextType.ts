@@ -1,4 +1,4 @@
-import { createContext } from 'react'
-import type { UIContextType } from '../types/ui'
+import { createContext } from "react";
+import type { UIContextType } from "../types/ui";
 
-export const UIContext = createContext<UIContextType | null>(null)
+export const UIContext = createContext<UIContextType | null>(null);

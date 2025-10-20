@@ -12,7 +12,6 @@ import {
   EyeSlashIcon
 } from '@heroicons/react/24/outline'
 
-// Benefit type configurations
 const BENEFIT_TYPES: Record<BenefitType, { name: string; icon: string; color: string; description: string }> = {
   social_insurance: {
     name: 'Bảo hiểm xã hội',
@@ -49,18 +48,15 @@ const BENEFIT_TYPES: Record<BenefitType, { name: string; icon: string; color: st
 export default function BenefitPackageManagement() {
   const { benefitPackages, addBenefitPackage, updateBenefitPackage, deleteBenefitPackage } = useApp()
   
-  // Modal states
   const [showModal, setShowModal] = useState(false)
   const [editingPackage, setEditingPackage] = useState<BenefitPackage | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null)
   const [showDetailModal, setShowDetailModal] = useState<BenefitPackage | null>(null)
   
-  // Search and filter states
   const [searchQuery, setSearchQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<BenefitType | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
   
-  // Form state
   const [formData, setFormData] = useState<Omit<BenefitPackage, 'id'>>({
     name: '',
     type: 'social_insurance',
@@ -70,7 +66,6 @@ export default function BenefitPackageManagement() {
     createdDate: new Date().toISOString().split('T')[0]
   })
 
-  // Filtered packages
   const filteredPackages = useMemo(() => {
     return benefitPackages.filter(pkg => {
       const matchesSearch = 
@@ -107,6 +102,19 @@ export default function BenefitPackageManagement() {
       updateBenefitPackage({ ...formData, id: editingPackage.id })
     } else {
       addBenefitPackage(formData)
+      
+      // Trigger notification cho employee đang online (cross-tab)
+      const typeLabel = BENEFIT_TYPES[formData.type].name
+      const notifData = {
+        title: "🎉 Gói phúc lợi mới có sẵn!",
+        message: `${typeLabel}: "${formData.name}" - Hạn mức ${formData.maxAmount.toLocaleString("vi-VN")}₫. ${formData.description}`,
+        type: "benefit",
+        actionUrl: "/employee/register-benefit",
+        timestamp: Date.now(),
+      }
+      
+      localStorage.setItem("new_benefit_notification", JSON.stringify(notifData))
+      setTimeout(() => localStorage.removeItem("new_benefit_notification"), 100)
     }
     
     resetForm()
@@ -146,7 +154,6 @@ export default function BenefitPackageManagement() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
       <div className="mb-6">
         <div className="flex items-center justify-between">
           <div>
@@ -223,7 +230,6 @@ export default function BenefitPackageManagement() {
       {/* Search and Filters */}
       <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Search */}
           <div className="relative">
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
@@ -313,7 +319,6 @@ export default function BenefitPackageManagement() {
             return (
               <div key={pkg.id} className="bg-white rounded-lg shadow-sm border hover:shadow-md transition-shadow">
                 <div className="p-6">
-                  {/* Header */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center">
                       <div className={`p-2 ${typeConfig.color} bg-opacity-10 rounded-lg`}>
@@ -341,13 +346,9 @@ export default function BenefitPackageManagement() {
                       </span>
                     </div>
                   </div>
-
-                  {/* Description */}
                   <p className="text-gray-600 text-sm mb-4 line-clamp-2">
                     {pkg.description || typeConfig.description}
                   </p>
-
-                  {/* Amount */}
                   <div className="mb-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-500">Mức tối đa</span>
@@ -361,8 +362,6 @@ export default function BenefitPackageManagement() {
                   <div className="mb-4 text-xs text-gray-500">
                     Tạo ngày: {new Date(pkg.createdDate).toLocaleDateString('vi-VN')}
                   </div>
-
-                  {/* Actions */}
                   <div className="flex items-center justify-between pt-4 border-t">
                     <button
                       onClick={() => setShowDetailModal(pkg)}
@@ -428,8 +427,6 @@ export default function BenefitPackageManagement() {
                     placeholder="Bảo hiểm xã hội cơ bản"
                   />
                 </div>
-
-                {/* Type */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Loại phúc lợi *
@@ -467,8 +464,6 @@ export default function BenefitPackageManagement() {
                     Số tiền tối đa mà nhân viên có thể sử dụng từ gói phúc lợi này
                   </p>
                 </div>
-
-                {/* Description */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Mô tả chi tiết
@@ -495,8 +490,6 @@ export default function BenefitPackageManagement() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
-
-                {/* Status */}
                 <div>
                   <label className="flex items-center">
                     <input
@@ -559,8 +552,6 @@ export default function BenefitPackageManagement() {
                     <p className="text-gray-600">{BENEFIT_TYPES[showDetailModal.type].name}</p>
                   </div>
                 </div>
-
-                {/* Status */}
                 <div>
                   <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${
                     showDetailModal.isActive 
@@ -570,8 +561,6 @@ export default function BenefitPackageManagement() {
                     {showDetailModal.isActive ? 'Đang hoạt động' : 'Tạm dừng'}
                   </span>
                 </div>
-
-                {/* Description */}
                 <div>
                   <h4 className="font-medium text-gray-900 mb-2">Mô tả</h4>
                   <p className="text-gray-600">
@@ -594,8 +583,6 @@ export default function BenefitPackageManagement() {
                     {new Date(showDetailModal.createdDate).toLocaleDateString('vi-VN')}
                   </p>
                 </div>
-
-                {/* Actions */}
                 <div className="flex gap-3 pt-6">
                   <button
                     onClick={() => {

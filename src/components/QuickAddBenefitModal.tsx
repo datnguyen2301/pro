@@ -1,42 +1,44 @@
-import { useState } from 'react'
-import { useApp } from '../hooks/useApp'
+import { useState } from "react";
+import { useApp } from "../hooks/useApp";
 import {
   XMarkIcon,
   GiftIcon,
   CurrencyDollarIcon,
-  DocumentTextIcon
-} from '@heroicons/react/24/outline'
-import type { BenefitPackage, BenefitType } from '../types'
+  DocumentTextIcon,
+} from "@heroicons/react/24/outline";
+import type { BenefitPackage, BenefitType } from "../types";
 
 interface QuickAddBenefitModalProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-export default function QuickAddBenefitModal({ isOpen, onClose }: QuickAddBenefitModalProps) {
-  const { addBenefitPackage } = useApp()
-  const [isLoading, setIsLoading] = useState(false)
+export default function QuickAddBenefitModal({
+  isOpen,
+  onClose,
+}: QuickAddBenefitModalProps) {
+  const { addBenefitPackage } = useApp();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    type: '' as BenefitType | '',
-    description: '',
-    maxAmount: ''
-  })
+    name: "",
+    type: "" as BenefitType | "",
+    description: "",
+    maxAmount: "",
+  });
 
   const benefitTypes = [
-    { value: 'social_insurance', label: 'Bảo hiểm xã hội' },
-    { value: 'health_insurance', label: 'Bảo hiểm y tế' },
-    { value: 'life_insurance', label: 'Bảo hiểm nhân thọ' },
-    { value: 'education', label: 'Giáo dục & đào tạo' },
-    { value: 'healthcare', label: 'Chăm sóc sức khỏe' }
-  ]
+    { value: "social_insurance", label: "Bảo hiểm xã hội" },
+    { value: "health_insurance", label: "Bảo hiểm y tế" },
+    { value: "life_insurance", label: "Bảo hiểm nhân thọ" },
+    { value: "education", label: "Giáo dục & đào tạo" },
+    { value: "healthcare", label: "Chăm sóc sức khỏe" },
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    setIsLoading(true);
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const newBenefitPackage: BenefitPackage = {
       id: Date.now().toString(),
@@ -45,43 +47,47 @@ export default function QuickAddBenefitModal({ isOpen, onClose }: QuickAddBenefi
       description: formData.description,
       maxAmount: parseInt(formData.maxAmount),
       isActive: true,
-      createdDate: new Date().toISOString()
-    }
+      createdDate: new Date().toISOString(),
+    };
 
-    addBenefitPackage(newBenefitPackage)
-    
-    setIsLoading(false)
-    onClose()
-    
-    // Reset form
+    addBenefitPackage(newBenefitPackage);
+
+    setIsLoading(false);
+    onClose();
+
     setFormData({
-      name: '',
-      type: '',
-      description: '',
-      maxAmount: ''
-    })
-  }
+      name: "",
+      type: "",
+      description: "",
+      maxAmount: "",
+    });
+  };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setFormData(prev => ({
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
+      [e.target.name]: e.target.value,
+    }));
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
               <GiftIcon className="h-6 w-6 text-green-600" />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-gray-900">Tạo gói phúc lợi</h3>
+              <h3 className="text-xl font-semibold text-gray-900">
+                Tạo gói phúc lợi
+              </h3>
               <p className="text-sm text-gray-500">Thêm gói phúc lợi mới</p>
             </div>
           </div>
@@ -93,7 +99,6 @@ export default function QuickAddBenefitModal({ isOpen, onClose }: QuickAddBenefi
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -126,7 +131,9 @@ export default function QuickAddBenefitModal({ isOpen, onClose }: QuickAddBenefi
             >
               <option value="">Chọn loại phúc lợi</option>
               {benefitTypes.map((type) => (
-                <option key={type.value} value={type.value}>{type.label}</option>
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
               ))}
             </select>
           </div>
@@ -170,7 +177,6 @@ export default function QuickAddBenefitModal({ isOpen, onClose }: QuickAddBenefi
             </div>
           </div>
 
-          {/* Actions */}
           <div className="flex items-center justify-end space-x-4 pt-4 border-t border-gray-200">
             <button
               type="button"
@@ -190,12 +196,12 @@ export default function QuickAddBenefitModal({ isOpen, onClose }: QuickAddBenefi
                   <span>Đang tạo...</span>
                 </div>
               ) : (
-                'Tạo gói phúc lợi'
+                "Tạo gói phúc lợi"
               )}
             </button>
           </div>
         </form>
       </div>
     </div>
-  )
+  );
 }

@@ -1,10 +1,10 @@
-import { useContext } from 'react'
-import { ActivityContext } from '../contexts/ActivityContextType'
+import { useContext } from "react";
+import { ActivityContext } from "../contexts/ActivityContextType";
 
 export function useActivity() {
-  const context = useContext(ActivityContext)
+  const context = useContext(ActivityContext);
   if (!context) {
-    throw new Error('useActivity must be used within ActivityProvider')
+    throw new Error("useActivity must be used within ActivityProvider");
   }
-  return context
+  return context;
 }

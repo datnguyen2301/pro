@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useApp } from '../hooks/useApp'
-import { useToast } from '../hooks/useToast'
+import { useState } from "react";
+import { useApp } from "../hooks/useApp";
+import { useToast } from "../hooks/useToast";
 import {
   XMarkIcon,
   UserIcon,
@@ -8,55 +8,57 @@ import {
   PhoneIcon,
   BriefcaseIcon,
   BuildingOfficeIcon,
-  CurrencyDollarIcon
-} from '@heroicons/react/24/outline'
-import type { Employee } from '../types'
+  CurrencyDollarIcon,
+} from "@heroicons/react/24/outline";
+import type { Employee } from "../types";
 
 interface QuickAddEmployeeModalProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmployeeModalProps) {
-  const { addEmployee } = useApp()
-  const toast = useToast()
-  const [isLoading, setIsLoading] = useState(false)
+export default function QuickAddEmployeeModal({
+  isOpen,
+  onClose,
+}: QuickAddEmployeeModalProps) {
+  const { addEmployee } = useApp();
+  const toast = useToast();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    position: '',
-    department: '',
-    salary: ''
-  })
+    fullName: "",
+    email: "",
+    phone: "",
+    position: "",
+    department: "",
+    salary: "",
+  });
 
   const departments = [
-    'Human Resources',
-    'Information Technology',
-    'Finance & Accounting',
-    'Marketing & Sales',
-    'Operations',
-    'Customer Service',
-    'Research & Development'
-  ]
+    "Human Resources",
+    "Information Technology",
+    "Finance & Accounting",
+    "Marketing & Sales",
+    "Operations",
+    "Customer Service",
+    "Research & Development",
+  ];
 
   const positions = [
-    'Manager',
-    'Senior Developer',
-    'Developer',
-    'Analyst',
-    'Specialist',
-    'Coordinator',
-    'Executive',
-    'Intern'
-  ]
+    "Manager",
+    "Senior Developer",
+    "Developer",
+    "Analyst",
+    "Specialist",
+    "Coordinator",
+    "Executive",
+    "Intern",
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    setIsLoading(true);
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const newEmployee: Employee = {
       id: Date.now().toString(),
@@ -68,47 +70,49 @@ export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmplo
       department: formData.department,
       hireDate: new Date().toISOString(),
       salary: parseInt(formData.salary),
-      status: 'active'
-    }
+      status: "active",
+    };
 
-    addEmployee(newEmployee)
-    
-    toast.success('Thành công!', `Đã thêm nhân viên ${newEmployee.fullName}`)
-    
-    setIsLoading(false)
-    onClose()
-    
-    // Reset form
+    addEmployee(newEmployee);
+
+    toast.success("Thành công!", `Đã thêm nhân viên ${newEmployee.fullName}`);
+
+    setIsLoading(false);
+    onClose();
+
     setFormData({
-      fullName: '',
-      email: '',
-      phone: '',
-      position: '',
-      department: '',
-      salary: ''
-    })
-  }
+      fullName: "",
+      email: "",
+      phone: "",
+      position: "",
+      department: "",
+      salary: "",
+    });
+  };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData(prev => ({
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
+      [e.target.name]: e.target.value,
+    }));
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
               <UserIcon className="h-6 w-6 text-blue-600" />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-gray-900">Thêm nhân viên mới</h3>
+              <h3 className="text-xl font-semibold text-gray-900">
+                Thêm nhân viên mới
+              </h3>
               <p className="text-sm text-gray-500">Tạo nhanh hồ sơ nhân viên</p>
             </div>
           </div>
@@ -120,7 +124,6 @@ export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmplo
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -192,7 +195,9 @@ export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmplo
                 >
                   <option value="">Chọn vị trí</option>
                   {positions.map((position) => (
-                    <option key={position} value={position}>{position}</option>
+                    <option key={position} value={position}>
+                      {position}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -213,7 +218,9 @@ export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmplo
                 >
                   <option value="">Chọn phòng ban</option>
                   {departments.map((dept) => (
-                    <option key={dept} value={dept}>{dept}</option>
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -238,7 +245,6 @@ export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmplo
             </div>
           </div>
 
-          {/* Actions */}
           <div className="flex items-center justify-end space-x-4 pt-4 border-t border-gray-200">
             <button
               type="button"
@@ -258,12 +264,12 @@ export default function QuickAddEmployeeModal({ isOpen, onClose }: QuickAddEmplo
                   <span>Đang thêm...</span>
                 </div>
               ) : (
-                'Thêm nhân viên'
+                "Thêm nhân viên"
               )}
             </button>
           </div>
         </form>
       </div>
     </div>
-  )
+  );
 }
